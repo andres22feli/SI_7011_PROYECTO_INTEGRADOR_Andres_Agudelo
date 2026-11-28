@@ -49,7 +49,8 @@ para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segment
 | `src/bp/explore.py` | `corr_table`: Spearman con PAS/PAD entre todos los segmentos y dentro de cada paciente |
 | `src/bp/features.py` | Vector de 5 features por segmento, tabla en `cache/features/`, control de calidad y estandarización con train |
 | `src/bp/data_prep.py` | `prepare_data`: contrato → duplicados → partición → señales particionadas en un paso, con caché |
-| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; siguen líneas base, MLP, GRU, TimesFM y cierre |
+| `src/bp/metrics.py` | Métricas en mmHg: formato del artículo de MIMIC-BP (MAE ± STD, ME ± STD, ISO), por paciente y por rango de presión |
+| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; siguen MLP, GRU, TimesFM y cierre |
 | `notebooks/Seleccion_features.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Partes 2–5 exploración y selección de features (E, D, derivadas, espectro) |
 | `tests/` | Contrato, partición, señales particionadas, filtro y cada grupo de features (con señales sintéticas de valor conocido) |
 
