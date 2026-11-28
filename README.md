@@ -16,23 +16,29 @@ anteproyecto: [Anteproyecto_DL_Presion_Arterial_Andres_Agudelo.pdf](Anteproyecto
 
 ## Reproducir
 
-```bash
-conda env create -f environment.yml          # o: conda create -n dl_bp python=3.11 + pip install (ver environment.yml)
-conda activate dl_bp
+Con el `.venv` del proyecto (Python 3.12), en PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 pytest tests -q
 jupyter nbconvert --to notebook --execute --inplace notebooks/proyecto_completo.ipynb
 ```
 
+`requirements.txt` cubre el notebook actual. `environment.yml` (conda) conserva las versiones del enfoque anterior,
+con torch, transformers y mlflow, para cuando se retome el entrenamiento.
+
 **En Google Colab:** pulsa el botón de arriba y ejecuta las partes en orden (por ahora basta CPU). Los datos y el caché se
 leen de `Mi unidad/dl_bp/{data,cache}` en Drive (la Parte 0 clona el repo, monta Drive y enlaza esas carpetas).
 
-Los datos van en `data/{ppg,ecg,labels}/` (DOI 10.7910/DVN/DBM1NF). ABP no se usa: las etiquetas PAS/PAD ya vienen en `data/labels`.
+Los datos van en `data/{ppg,ecg,abp,labels}/` (DOI 10.7910/DVN/DBM1NF). ABP nunca es entrada: solo se usa en el contrato
+para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segmento de 30 s) vienen en `data/labels`.
 
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
-| `src/bp/contract.py` | Contrato de datos, duplicados (SHA-1), `data_card` |
+| `src/bp/contract.py` | Contrato de datos (incluye los criterios de exclusión de MIMIC-BP sobre ABP), duplicados (SHA-1), `data_card` |
 | `src/bp/split.py` | Partición por paciente 60/20/20 (seed 0) y verificación de no fuga |
 | `src/bp/signals.py` | Señales crudas ya particionadas en `cache/splits/{train,val,test}/` (PPG, ECG, labels, índice) |
 | `src/bp/preprocess.py` | Butterworth pasa-banda de fase cero (PPG 0.5–8 Hz, ECG 0.5–40 Hz), sin z-score |
@@ -42,7 +48,9 @@ Los datos van en `data/{ppg,ecg,labels}/` (DOI 10.7910/DVN/DBM1NF). ABP no se us
 
 ## Decisiones
 
-- **Duplicados:** el control SHA-1 encontró 30 segmentos repetidos (1 entre dos pacientes —`p083120` y `p072885`—, el resto dentro de un mismo paciente). Se descartan las réplicas antes de partir: 45 690 segmentos válidos en lugar de 45 720 (train 27 396 / val 9 149 / test 9 145). Los 1 524 pacientes se conservan.
+- **Criterios de exclusión del artículo de MIMIC-BP** (Sanches et al., *Scientific Data* 11:1233, 2024), aplicados por segmento en el contrato: ABP entre 30 y 200 mmHg con PAS ≥ 60 y PAD ≤ 120; presión de pulso ≤ 100 mmHg y ≥ PAS/4; saturación = racha de `SAT_SAMPLES` muestras de ABP idénticas o más (configurable en la celda del contrato; 10 por defecto). El artículo dice 5 muestras, pero aplicado literal a los datos publicados descarta ~40–51 % de los segmentos.
+- **Resultado del contrato con `SAT_SAMPLES = 10`:** fallan 4 segmentos por rango de ABP, 1 215 por presión de pulso y 5 958 por saturación (un segmento puede fallar varios). Se excluyen 158 pacientes por quedar con menos de 15 segmentos válidos: quedan 1 366 pacientes y 37 199 segmentos válidos.
+- **Duplicados:** el control SHA-1 encontró 30 segmentos repetidos (1 entre dos pacientes —`p083120` y `p072885`—, el resto dentro de un mismo paciente). Se descartan las réplicas antes de partir: quedan 37 169 segmentos (train 820 pacientes / 22 280 segmentos, val 273 / 7 473, test 273 / 7 416).
 - **Señales particionadas crudas:** se guardan sin filtro ni z-score; cada feature decide su filtrado. Para features se usa siempre filtro de **fase cero** y **sin z-score** (el z-score borra amplitudes; un filtro con desfase sesgaría el PAT).
 - **Retardo R → pulso en MIMIC-BP:** el retardo del pico R a la máxima pendiente del PPG es ≈ 0.57 s (p10–p90 0.51–0.63 s en una muestra de 60 pacientes), mayor que el PAT fisiológico típico y a veces mayor que el RR. Puede incluir un retardo del equipo entre canales; no se puede confirmar con estos datos. Cada R se empareja con el primer pulso entre 0.35 y 1.0 s después.
 

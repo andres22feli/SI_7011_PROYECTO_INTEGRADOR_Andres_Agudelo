@@ -20,27 +20,36 @@ def _moving_average(x: np.ndarray, n: int) -> np.ndarray:
     return np.convolve(x, np.ones(n) / n, mode="same")
 
 
-def detect_r_peaks(ecg_f: np.ndarray, fs: int = FS) -> np.ndarray:
+QS_RATIO = 0.25   # si la onda positiva es < 25 % de la negativa, el QRS es tipo QS (sin onda R real)
+
+
+def detect_r_peaks(ecg_f: np.ndarray, fs: int = FS, return_qs: bool = False):
     """Índices de los picos R. Estilo Pan-Tompkins simplificado.
 
     1. Banda 5-15 Hz (donde está la energía del QRS) solo para localizar.
     2. Derivada al cuadrado + media móvil de 0.1 s -> envolvente de energía del QRS.
     3. Picos de la envolvente separados al menos MIN_RR, con umbral relativo.
-    4. Se ubica el pico R en el ECG 0.5-40 Hz (máximo local, respetando la polaridad del registro).
+    4. Se ubica el pico R en el ECG 0.5-40 Hz: el **máximo positivo** del QRS. Aunque la onda S sea más
+       profunda que la R (complejos RS, frecuentes en MIMIC-BP), se marca la R, que llega ~20-40 ms antes.
+       Solo si casi no hay deflexión positiva (positivo < QS_RATIO x negativo: complejo QS o derivación
+       invertida) se marca el valle principal del QRS, porque no existe una onda R.
+
+    Con return_qs=True devuelve (índices, es_qs).
     """
     ecg_f = np.asarray(ecg_f, np.float64)
     qrs = sosfiltfilt(butter(3, [5, 15], btype="band", fs=fs, output="sos"), ecg_f)
     env = _moving_average(np.gradient(qrs) ** 2, max(1, int(0.1 * fs)))
     cand, _ = find_peaks(env, distance=int(MIN_RR * fs), height=0.3 * np.percentile(env, 99))
     if len(cand) == 0:
-        return cand
+        return (cand, False) if return_qs else cand
     half = int(0.08 * fs)
     win = [slice(max(0, c - half), min(len(ecg_f), c + half + 1)) for c in cand]
     pos = np.median([ecg_f[w].max() for w in win])
     neg = np.median([-ecg_f[w].min() for w in win])
-    sign = 1.0 if pos >= neg else -1.0          # algunos registros tienen el QRS invertido
-    r = np.array([w.start + int(np.argmax(sign * ecg_f[w])) for w in win])
-    return np.unique(r)
+    is_qs = bool(pos < QS_RATIO * neg)
+    sign = -1.0 if is_qs else 1.0
+    r = np.unique(np.array([w.start + int(np.argmax(sign * ecg_f[w])) for w in win]))
+    return (r, is_qs) if return_qs else r
 
 
 def ppg_points(ppg_f: np.ndarray, fs: int = FS) -> dict:
@@ -93,7 +102,7 @@ def rr_hr(r_idx: np.ndarray, fs: int = FS) -> tuple[np.ndarray, np.ndarray]:
 def segment_e_features(ppg_raw: np.ndarray, ecg_raw: np.ndarray, fs: int = FS) -> dict:
     """Feature E de un segmento crudo: filtra (fase cero), detecta puntos y resume con mediana e IQR."""
     ecg_f, ppg_f = bandpass(ecg_raw, "ecg"), bandpass(ppg_raw, "ppg")
-    r = detect_r_peaks(ecg_f, fs)
+    r, is_qs = detect_r_peaks(ecg_f, fs, return_qs=True)
     pts = ppg_points(ppg_f, fs)
     p = pat(r, pts, fs)
     rr, hr = rr_hr(r, fs)
@@ -104,6 +113,6 @@ def segment_e_features(ppg_raw: np.ndarray, ecg_raw: np.ndarray, fs: int = FS) -
         "pat_foot": med(p["foot"]), "pat_max_slope": med(p["max_slope"]), "pat_peak": med(p["peak"]),
         "pat_max_slope_iqr": iqr(p["max_slope"]),
         "rr": med(rr), "rr_iqr": iqr(rr), "hr_ecg": med(hr), "hr_ppg": med(pulse_hr),
-        "n_r": int(len(r)), "n_pulses": int(len(pts["max_slope"])),
+        "n_r": int(len(r)), "n_pulses": int(len(pts["max_slope"])), "ecg_qs": float(is_qs),
         "frac_matched": float(len(p["r"]) / len(r)) if len(r) else 0.0,
     }

@@ -3,10 +3,643 @@
   "doi": "10.7910/DVN/DBM1NF",
   "subject_ids_sha256": "6b8d88e209a442aee73b84e815e830898eacd4c5b6a64b1534b33e6003e2693e",
   "n_subjects_listed": 1524,
-  "n_subjects_kept": 1524,
-  "n_segments_valid": 45690,
-  "n_segments_dropped": 30,
-  "excluded_subjects": [],
+  "n_subjects_kept": 1366,
+  "n_segments_valid": 37169,
+  "n_segments_dropped": 3811,
+  "excluded_subjects": [
+    {
+      "subject_id": "p006534",
+      "reason": "7 segmentos válidos"
+    },
+    {
+      "subject_id": "p007533",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p007966",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p010475",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p011330",
+      "reason": "0 segmentos válidos"
+    },
+    {
+      "subject_id": "p012122",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p012508",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p013618",
+      "reason": "1 segmentos válidos"
+    },
+    {
+      "subject_id": "p014592",
+      "reason": "7 segmentos válidos"
+    },
+    {
+      "subject_id": "p014936",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p014947",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p015046",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p020124",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p021448",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p022862",
+      "reason": "0 segmentos válidos"
+    },
+    {
+      "subject_id": "p023847",
+      "reason": "1 segmentos válidos"
+    },
+    {
+      "subject_id": "p025581",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p025658",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p026398",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p028419",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p028827",
+      "reason": "4 segmentos válidos"
+    },
+    {
+      "subject_id": "p029961",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p030360",
+      "reason": "3 segmentos válidos"
+    },
+    {
+      "subject_id": "p031160",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p032085",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p032434",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p032632",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p040483",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p040798",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p042396",
+      "reason": "3 segmentos válidos"
+    },
+    {
+      "subject_id": "p043323",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p043392",
+      "reason": "0 segmentos válidos"
+    },
+    {
+      "subject_id": "p043563",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p043803",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p043946",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p044018",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p044059",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p044206",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p045249",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p045910",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p046201",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p046510",
+      "reason": "2 segmentos válidos"
+    },
+    {
+      "subject_id": "p046968",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p047287",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p047758",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p048149",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p048398",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p048480",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p050447",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p050767",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p051021",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p051582",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p051597",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p051821",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p052207",
+      "reason": "8 segmentos válidos"
+    },
+    {
+      "subject_id": "p052453",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p054305",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p054420",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p055044",
+      "reason": "7 segmentos válidos"
+    },
+    {
+      "subject_id": "p055922",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p056287",
+      "reason": "2 segmentos válidos"
+    },
+    {
+      "subject_id": "p056490",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p056634",
+      "reason": "4 segmentos válidos"
+    },
+    {
+      "subject_id": "p057752",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p058187",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p058286",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p058757",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p058984",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p059285",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p059828",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p060778",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p061898",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p062393",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p063113",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p063431",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p064137",
+      "reason": "1 segmentos válidos"
+    },
+    {
+      "subject_id": "p064280",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p065003",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p065072",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p065890",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p066043",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p066061",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p066170",
+      "reason": "3 segmentos válidos"
+    },
+    {
+      "subject_id": "p066424",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p066965",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p067475",
+      "reason": "4 segmentos válidos"
+    },
+    {
+      "subject_id": "p067976",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p068426",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p068475",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p068870",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p069563",
+      "reason": "1 segmentos válidos"
+    },
+    {
+      "subject_id": "p071089",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p071206",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p071277",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p071473",
+      "reason": "8 segmentos válidos"
+    },
+    {
+      "subject_id": "p071862",
+      "reason": "3 segmentos válidos"
+    },
+    {
+      "subject_id": "p072439",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p073242",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p073243",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p073756",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p073767",
+      "reason": "0 segmentos válidos"
+    },
+    {
+      "subject_id": "p074763",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p074866",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p076332",
+      "reason": "8 segmentos válidos"
+    },
+    {
+      "subject_id": "p076333",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p077617",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p077686",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p078416",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p078431",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p078474",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p078515",
+      "reason": "3 segmentos válidos"
+    },
+    {
+      "subject_id": "p079051",
+      "reason": "3 segmentos válidos"
+    },
+    {
+      "subject_id": "p079089",
+      "reason": "0 segmentos válidos"
+    },
+    {
+      "subject_id": "p079288",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p079297",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p079617",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p080490",
+      "reason": "7 segmentos válidos"
+    },
+    {
+      "subject_id": "p080580",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p081636",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p081763",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p082021",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p082258",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p082574",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p083203",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p083608",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p083617",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p084669",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p084854",
+      "reason": "7 segmentos válidos"
+    },
+    {
+      "subject_id": "p085535",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p086663",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p087481",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p087957",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p087965",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p087986",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p088953",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p089734",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p090466",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p090544",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p090903",
+      "reason": "7 segmentos válidos"
+    },
+    {
+      "subject_id": "p091614",
+      "reason": "8 segmentos válidos"
+    },
+    {
+      "subject_id": "p092203",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p092239",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p092685",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p093648",
+      "reason": "13 segmentos válidos"
+    },
+    {
+      "subject_id": "p093722",
+      "reason": "2 segmentos válidos"
+    },
+    {
+      "subject_id": "p094483",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p095118",
+      "reason": "5 segmentos válidos"
+    },
+    {
+      "subject_id": "p095512",
+      "reason": "11 segmentos válidos"
+    },
+    {
+      "subject_id": "p095868",
+      "reason": "2 segmentos válidos"
+    },
+    {
+      "subject_id": "p096336",
+      "reason": "12 segmentos válidos"
+    },
+    {
+      "subject_id": "p097382",
+      "reason": "4 segmentos válidos"
+    },
+    {
+      "subject_id": "p097976",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p098174",
+      "reason": "14 segmentos válidos"
+    },
+    {
+      "subject_id": "p098185",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p098829",
+      "reason": "10 segmentos válidos"
+    },
+    {
+      "subject_id": "p099645",
+      "reason": "6 segmentos válidos"
+    },
+    {
+      "subject_id": "p099669",
+      "reason": "9 segmentos válidos"
+    },
+    {
+      "subject_id": "p099781",
+      "reason": "14 segmentos válidos"
+    }
+  ],
   "policy": {
     "invalid_segment": "descartar el segmento",
     "min_valid_segments_per_patient": 15
@@ -64,21 +697,30 @@
   },
   "label_descriptives_mmHg": {
     "pas": {
-      "mean": 112.81550598144531,
-      "std": 17.83379554748535,
+      "mean": 113.93453979492188,
+      "std": 17.7345027923584,
       "min": 63.79999923706055,
       "max": 185.8000030517578,
-      "p5": 85.9000015258789,
-      "p95": 143.8000030517578
+      "p5": 87.30000305175781,
+      "p95": 144.89999389648438
     },
     "pad": {
-      "mean": 58.44516372680664,
-      "std": 12.258400917053223,
+      "mean": 58.30516052246094,
+      "std": 12.107512474060059,
       "min": 31.100000381469727,
       "max": 115.5999984741211,
-      "p5": 40.79999923706055,
-      "p95": 80.69999694824219
+      "p5": 40.63999938964844,
+      "p95": 80.19999694824219
     }
+  },
+  "segments_failing_by_criterion": {
+    "ppg": 0,
+    "ecg": 0,
+    "labels": 0,
+    "abp_range": 4,
+    "pas_pad_limits": 0,
+    "pulse_pressure": 1215,
+    "abp_saturation": 5958
   },
   "contract": {
     "signal_shape": [
@@ -98,6 +740,15 @@
       20.0,
       150.0
     ],
+    "abp_range": [
+      30.0,
+      200.0
+    ],
+    "pas_min": 60.0,
+    "pad_max": 120.0,
+    "pp_max": 100.0,
+    "pp_min_frac_of_pas": 0.25,
+    "abp_saturation_samples": 10,
     "min_valid_segments": 15
   },
   "inputs_allowed": [
@@ -105,18 +756,19 @@
     "ecg"
   ],
   "abp_used_as_input": false,
+  "abp_used_for_exclusion": true,
   "split": {
     "train": {
-      "n_subjects": 914,
-      "n_segments": 27396
+      "n_subjects": 820,
+      "n_segments": 22280
     },
     "val": {
-      "n_subjects": 305,
-      "n_segments": 9149
+      "n_subjects": 273,
+      "n_segments": 7473
     },
     "test": {
-      "n_subjects": 305,
-      "n_segments": 9145
+      "n_subjects": 273,
+      "n_segments": 7416
     }
   },
   "split_seed": 0,

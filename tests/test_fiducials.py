@@ -24,11 +24,22 @@ def _synthetic(rr=0.8, delay=0.6, n=3750, invert_ecg=False):
 def test_r_peaks_found_with_either_polarity():
     for invert in (False, True):
         _, r_times, ecg, _ = _synthetic(invert_ecg=invert)
-        r = detect_r_peaks(bandpass(ecg, "ecg"))
+        r, is_qs = detect_r_peaks(bandpass(ecg, "ecg"), return_qs=True)
+        assert is_qs == invert                              # ECG invertido: sin onda positiva -> QS
         assert len(r) == len(r_times)
         assert np.abs(r / FS - r_times).max() < 0.02
         rr, hr = rr_hr(r)
         assert np.allclose(hr, 75, atol=2)
+
+
+def test_rs_complex_marks_r_not_s():
+    # complejo RS: R positiva de 0.3 y S de -0.5 que llega 30 ms después (S más profunda que R)
+    t, r_times, _, _ = _synthetic()
+    ecg = sum(0.3 * np.exp(-0.5 * ((t - r) / 0.008) ** 2) - 0.5 * np.exp(-0.5 * ((t - r - 0.03) / 0.008) ** 2)
+              for r in r_times)
+    r, is_qs = detect_r_peaks(bandpass(ecg, "ecg"), return_qs=True)
+    assert not is_qs and len(r) == len(r_times)
+    assert np.abs(r / FS - r_times).max() < 0.01          # en la R, no 30 ms después en la S
 
 
 def test_pat_when_delay_exceeds_rr():

@@ -1,0 +1,21 @@
+# Dependencias del notebook en su estado actual (Partes 0-2: contrato, partición, señales particionadas y feature E).
+# Probadas con Python 3.12.10 (el mismo del .venv del proyecto).
+# El entrenamiento de modelos (torch, transformers, peft, mlflow) se añadirá cuando se retome; ver environment.yml.
+
+# Cálculo y señales
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+joblib==1.6.0
+
+# Gráficas y barra de progreso en el notebook
+matplotlib==3.11.2
+tqdm==4.70.1
+ipywidgets==8.1.9
+
+# Ejecutar el notebook (kernel para VS Code / Jupyter) y por consola
+ipykernel==7.4.0
+nbconvert==7.17.2
+
+# Pruebas
+pytest==9.2.0
