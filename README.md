@@ -26,8 +26,9 @@ pytest tests -q
 jupyter nbconvert --to notebook --execute --inplace notebooks/Seleccion_features.ipynb
 ```
 
-`requirements.txt` cubre el notebook actual. `environment.yml` (conda) conserva las versiones del enfoque anterior,
-con torch, transformers y mlflow, para cuando se retome el entrenamiento.
+`requirements.txt` cubre los dos notebooks hasta el MLP (incluye torch y mlflow). `environment.yml` (conda) conserva las
+versiones del enfoque anterior, con transformers y peft, para cuando se retome TimesFM. Las corridas se registran en
+MLflow: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
 **En Google Colab:** pulsa el botón de arriba y ejecuta las partes en orden (por ahora basta CPU). Los datos y el caché se
 leen de `Mi unidad/dl_bp/{data,cache}` en Drive (la Parte 0 clona el repo, monta Drive y enlaza esas carpetas).
@@ -49,8 +50,10 @@ para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segment
 | `src/bp/explore.py` | `corr_table`: Spearman con PAS/PAD entre todos los segmentos y dentro de cada paciente |
 | `src/bp/features.py` | Vector de 5 features por segmento, tabla en `cache/features/`, control de calidad y estandarización con train |
 | `src/bp/data_prep.py` | `prepare_data`: contrato → duplicados → partición → señales particionadas en un paso, con caché |
+| `src/bp/models.py` | `MLPFeatures`: Linear(sin sesgo) → BatchNorm → ReLU → [Dropout], He, cabeza en 0 |
+| `src/bp/train.py` | Ciclo del curso: AdamW, warmup + coseno por lote, early stopping por `val_loss`, chequeos previos, MLflow |
 | `src/bp/metrics.py` | Métricas en mmHg: formato del artículo de MIMIC-BP (MAE ± STD, ME ± STD, ISO), por paciente y por rango de presión |
-| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; siguen MLP, GRU, TimesFM y cierre |
+| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; Parte 3 MLP con features; siguen GRU, TimesFM y cierre |
 | `notebooks/Seleccion_features.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Partes 2–5 exploración y selección de features (E, D, derivadas, espectro) |
 | `tests/` | Contrato, partición, señales particionadas, filtro y cada grupo de features (con señales sintéticas de valor conocido) |
 

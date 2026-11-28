@@ -1,12 +1,16 @@
-# Dependencias del notebook en su estado actual (Partes 0-2: contrato, partición, señales particionadas y feature E).
+# Dependencias de los notebooks Seleccion_features.ipynb y Entrenamiento_modelos.ipynb (hasta la Parte 3: MLP).
 # Probadas con Python 3.12.10 (el mismo del .venv del proyecto).
-# El entrenamiento de modelos (torch, transformers, peft, mlflow) se añadirá cuando se retome; ver environment.yml.
+# TimesFM (transformers, peft) se añadirá en la Parte 5; ver environment.yml.
 
 # Cálculo y señales
 numpy==2.5.5
 scipy==1.18.1
 pandas==3.1.1
 joblib==1.6.0
+
+# Modelos y registro de corridas
+torch==2.15.0
+mlflow==3.18.0
 
 # Gráficas y barra de progreso en el notebook
 matplotlib==3.11.2

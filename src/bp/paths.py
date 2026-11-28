@@ -17,3 +17,8 @@ FILTERS = {"order": 4, "ppg_band": [0.5, 8.0], "ecg_band": [0.5, 40.0]}
 
 for _d in (CACHE, ARTIFACTS):
     _d.mkdir(parents=True, exist_ok=True)
+
+# MLflow: base SQLite en la raíz del proyecto (en .gitignore). Ver las corridas con:
+#   mlflow ui --backend-store-uri sqlite:///mlflow.db
+MLFLOW_URI = "sqlite:///" + (ROOT / "mlflow.db").as_posix()
+MLFLOW_EXPERIMENT = "mimic_bp_features"
