@@ -771,10 +771,5 @@
       "n_segments": 7416
     }
   },
-  "split_seed": 0,
-  "signals": {
-    "path": "cache/splits/{train,val,test}",
-    "content": "PPG y ECG crudos (float32, sin filtro ni z-score); labels PAS/PAD en mmHg",
-    "abp": "no se usa"
-  }
+  "split_seed": 0
 }

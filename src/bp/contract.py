@@ -193,11 +193,11 @@ def label_descriptives(labels: np.ndarray) -> dict:
 
 
 def build_data_card(subject_ids, kept_ids, masks, excluded, dup, labels_valid, sat_samples: int = SAT_SAMPLES,
-                    fails_by_criterion: dict | None = None) -> dict:
+                    fails_by_criterion: dict | None = None, ids_path: Path = DATA / "subject_ids.txt") -> dict:
     kept = set(kept_ids)
     return {
         "dataset": "MIMIC-BP", "doi": DOI,
-        "subject_ids_sha256": sha256_file(DATA / "subject_ids.txt"),
+        "subject_ids_sha256": sha256_file(ids_path),
         "n_subjects_listed": len(subject_ids), "n_subjects_kept": len(kept_ids),
         "n_segments_valid": int(sum(int(m.sum()) for s, m in masks.items() if s in kept)),
         "n_segments_dropped": int(sum(int((~m).sum()) for s, m in masks.items() if s in kept)),

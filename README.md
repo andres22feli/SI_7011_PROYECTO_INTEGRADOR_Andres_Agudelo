@@ -47,6 +47,9 @@ para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segment
 | `src/bp/derivatives.py` | VPG y APG: ondas a1, b1, a, b y sus razones |
 | `src/bp/spectral.py` | Espectro del PPG: FC espectral, razones de armónicos, fracción armónica, entropía y fase relativa |
 | `src/bp/explore.py` | `corr_table`: Spearman con PAS/PAD entre todos los segmentos y dentro de cada paciente |
+| `src/bp/features.py` | Vector de 5 features por segmento, tabla en `cache/features/`, control de calidad y estandarización con train |
+| `src/bp/data_prep.py` | `prepare_data`: contrato → duplicados → partición → señales particionadas en un paso, con caché |
+| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; siguen líneas base, MLP, GRU, TimesFM y cierre |
 | `notebooks/Seleccion_features.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Partes 2–5 exploración y selección de features (E, D, derivadas, espectro) |
 | `tests/` | Contrato, partición, señales particionadas, filtro y cada grupo de features (con señales sintéticas de valor conocido) |
 
