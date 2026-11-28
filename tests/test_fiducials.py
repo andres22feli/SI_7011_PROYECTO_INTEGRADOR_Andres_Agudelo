@@ -5,7 +5,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from bp.fiducials import detect_r_peaks, pat, ppg_points, rr_hr  # noqa: E402
+from bp.fiducials import detect_r_peaks, pat, ppg_points, ppg_timing, rr_hr, segment_d_features  # noqa: E402
 from bp.preprocess import bandpass  # noqa: E402
 
 FS = 125
@@ -51,3 +51,31 @@ def test_pat_when_delay_exceeds_rr():
     # máxima pendiente de una gaussiana: centro - sigma = 0.6 - 0.08 = 0.52 s después del R
     assert abs(np.median(p["max_slope"]) - 0.52) < 0.03
     assert np.median(p["foot"]) < np.median(p["max_slope"]) < np.median(p["peak"])
+
+
+def _triangles(period=0.8, rise=0.2, n=3750, skip=()):
+    """Tren de pulsos triangulares: sube linealmente `rise` s y baja el resto del periodo. K teórico = 0.5."""
+    t = np.arange(n) / FS
+    phase = (t % period)
+    x = np.where(phase < rise, phase / rise, 1 - (phase - rise) / (period - rise))
+    for k in skip:                                        # pulso perdido: el ciclo k queda plano
+        x[(t >= k * period) & (t < (k + 1) * period)] = 0.0
+    return x
+
+
+def test_ppg_timing_on_triangular_pulses():
+    x = bandpass(_triangles(), "ppg")
+    t = ppg_timing(x, ppg_points(x))
+    assert abs(np.median(t["rise"]) - 0.2) < 0.03
+    assert abs(np.median(t["descent"]) - 0.6) < 0.03
+    assert abs(np.median(t["ppi"]) - 0.8) < 0.01
+    assert abs(np.median(t["rise_frac"]) - 0.25) < 0.04
+    assert abs(np.median(t["k"]) - 0.5) < 0.05             # triángulo: área media = mitad de la amplitud
+
+
+def test_ppg_timing_skips_missing_pulse():
+    x = bandpass(_triangles(skip=(10,)), "ppg")
+    t = ppg_timing(x, ppg_points(x))
+    assert len(t["ppi"]) > 0 and np.all(np.abs(t["ppi"] - 0.8) < 0.05)  # el hueco de 1.6 s no entra como ciclo
+    f = segment_d_features(_triangles(skip=(10,)))
+    assert 0.8 < f["frac_cycles_valid"] < 1.0 and abs(f["ppg_k"] - 0.5) < 0.05

@@ -55,12 +55,13 @@ def detect_r_peaks(ecg_f: np.ndarray, fs: int = FS, return_qs: bool = False):
 def ppg_points(ppg_f: np.ndarray, fs: int = FS) -> dict:
     """Por pulso: máxima pendiente (pico de la 1.ª derivada), pico sistólico y pie (tangentes que se cruzan).
 
-    Devuelve tiempos en s: {'max_slope', 'peak', 'foot'} (arrays de igual largo, uno por pulso).
+    Devuelve tiempos en s: {'max_slope', 'peak', 'foot', 'valley'} (arrays de igual largo, uno por pulso).
+    'valley' es el mínimo previo a la subida (muestra exacta); 'foot' es el pie por tangentes (puede caer entre muestras).
     """
     x = np.asarray(ppg_f, np.float64)
     vpg = np.gradient(x) * fs
     ms, _ = find_peaks(vpg, distance=int(MIN_RR * fs), height=0.3 * np.percentile(vpg, 99))
-    t_ms, t_pk, t_ft = [], [], []
+    t_ms, t_pk, t_ft, t_lo = [], [], [], []
     before, after = int(0.3 * fs), int(0.35 * fs)
     for i in ms:
         if i - before < 0 or i + after >= len(x):
@@ -69,8 +70,74 @@ def ppg_points(ppg_f: np.ndarray, fs: int = FS) -> dict:
         pk = i + int(np.argmax(x[i:i + after]))                      # pico sistólico
         # pie: cruce de la tangente en la máxima pendiente con la horizontal del valle
         foot = i - (x[i] - x[lo]) / vpg[i] * fs
-        t_ms.append(i / fs); t_pk.append(pk / fs); t_ft.append(foot / fs)
-    return {"max_slope": np.array(t_ms), "peak": np.array(t_pk), "foot": np.array(t_ft)}
+        t_ms.append(i / fs); t_pk.append(pk / fs); t_ft.append(foot / fs); t_lo.append(lo / fs)
+    return {"max_slope": np.array(t_ms), "peak": np.array(t_pk), "foot": np.array(t_ft), "valley": np.array(t_lo)}
+
+
+MAX_CYCLE = 2.0       # s: un ciclo de más de 2 s (30 lpm) se considera pulso perdido
+CYCLE_TOL = 0.3       # el ciclo debe estar a ±30 % del ciclo mediano del segmento (evita pulsos perdidos o dobles)
+
+
+def ppg_timing(ppg_f: np.ndarray, pts: dict, fs: int = FS) -> dict:
+    """Feature D por pulso: tiempos del PPG y PPG-K.
+
+    - rise: pico sistólico - pie (por tangentes) del mismo pulso.
+    - descent: pie del pulso siguiente - pico sistólico.
+    - ppi: intervalo entre picos sistólicos consecutivos.
+    - rise_frac, descent_frac: rise y descent divididos por ppi.
+    - k: PPG-K = (P_m - P_min) / (P_max - P_min) en el ciclo valle -> valle siguiente;
+      P_m = promedio de las muestras del ciclo (área / T), P_min = mínimo del ciclo (el valle), P_max = pico sistólico.
+    'rise' tiene un valor por pulso; las demás, uno por ciclo válido (pulso y siguiente consecutivos, ciclo
+    entre MIN_RR y MAX_CYCLE y a ±CYCLE_TOL del ciclo mediano). 'cycle' guarda (inicio, fin, pico) en s para graficar.
+    """
+    x = np.asarray(ppg_f, np.float64)
+    foot, peak, valley = pts["foot"], pts["peak"], pts["valley"]
+    out = {"rise": peak - foot, "descent": [], "ppi": [], "rise_frac": [], "descent_frac": [], "k": [], "cycle": []}
+    if len(foot) < 2:
+        return {k: np.array(v) for k, v in out.items()}
+    gaps = np.diff(foot)
+    med_gap = np.median(gaps)
+    for j, gap in enumerate(gaps):
+        if not (MIN_RR <= gap <= MAX_CYCLE and abs(gap - med_gap) <= CYCLE_TOL * med_gap):
+            continue
+        v0, v1, pk = int(round(valley[j] * fs)), int(round(valley[j + 1] * fs)), int(round(peak[j] * fs))
+        if not (v0 < pk < v1):
+            continue
+        # P_min = mínimo del ciclo (en un ciclo normal es el valle; si el valle siguiente queda más bajo por la
+        # línea base, usar el primer valle daría K < 0)
+        p_min, p_max, p_m = x[v0:v1].min(), x[pk], x[v0:v1].mean()
+        if p_max <= p_min:
+            continue
+        ppi = peak[j + 1] - peak[j]
+        descent = foot[j + 1] - peak[j]
+        out["descent"].append(descent); out["ppi"].append(ppi)
+        out["rise_frac"].append((peak[j] - foot[j]) / ppi); out["descent_frac"].append(descent / ppi)
+        out["k"].append((p_m - p_min) / (p_max - p_min)); out["cycle"].append((valley[j], valley[j + 1], peak[j]))
+    return {k: np.array(v) for k, v in out.items()}
+
+
+def _med(a) -> float:
+    return float(np.median(a)) if len(a) else np.nan
+
+
+def _iqr(a) -> float:
+    return float(np.subtract(*np.percentile(a, [75, 25]))) if len(a) else np.nan
+
+
+def segment_d_features(ppg_raw: np.ndarray, fs: int = FS) -> dict:
+    """Feature D de un segmento crudo: filtra el PPG (fase cero, sin z-score) y resume por mediana e IQR."""
+    ppg_f = bandpass(ppg_raw, "ppg")
+    pts = ppg_points(ppg_f, fs)
+    t = ppg_timing(ppg_f, pts, fs)
+    n = len(pts["foot"])
+    return {
+        "rise_time": _med(t["rise"]), "rise_time_iqr": _iqr(t["rise"]),
+        "descent_time": _med(t["descent"]), "descent_time_iqr": _iqr(t["descent"]),
+        "ppi": _med(t["ppi"]), "ppi_iqr": _iqr(t["ppi"]),
+        "rise_frac": _med(t["rise_frac"]), "descent_frac": _med(t["descent_frac"]),
+        "ppg_k": _med(t["k"]), "ppg_k_iqr": _iqr(t["k"]),
+        "n_pulses_d": int(n), "frac_cycles_valid": float(len(t["k"]) / (n - 1)) if n > 1 else 0.0,
+    }
 
 
 def pat(r_idx: np.ndarray, pts: dict, fs: int = FS, window=PAT_WINDOW) -> dict:
