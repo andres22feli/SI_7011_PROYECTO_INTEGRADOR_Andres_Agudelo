@@ -1,4 +1,4 @@
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andres22feli/SI_7011_PROYECTO_INTEGRADOR_Andres_Agudelo/blob/main/notebooks/proyecto_completo.ipynb)
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andres22feli/SI_7011_PROYECTO_INTEGRADOR_Andres_Agudelo/blob/main/notebooks/Seleccion_features.ipynb)
 
 # Estimación de PAS/PAD desde PPG y ECG (MIMIC-BP) — SI7011
 
@@ -10,8 +10,9 @@ comparten un mismo vector de **features** extraídas de PPG y ECG:
 2. GRU desde cero sobre la señal + features en la cabeza.
 3. TimesFM preentrenado + features en la cabeza.
 
-Se construye por partes. Hoy el notebook llega hasta la partición por paciente, las señales particionadas y la exploración
-de la feature E (PAT, intervalo RR y frecuencia cardíaca). Plan original: [PLAN_PROYECTO_DL.md](PLAN_PROYECTO_DL.md);
+Se construye por partes. El notebook [`Seleccion_features.ipynb`](notebooks/Seleccion_features.ipynb) prepara los datos
+(contrato, partición por paciente, señales particionadas) y explora cada grupo de features. Vector seleccionado:
+`pat_max_slope`, `ppg_k`, `vpg_a1`, `hr_fft` y `r21`. Plan original: [PLAN_PROYECTO_DL.md](PLAN_PROYECTO_DL.md);
 anteproyecto: [Anteproyecto_DL_Presion_Arterial_Andres_Agudelo.pdf](Anteproyecto_DL_Presion_Arterial_Andres_Agudelo.pdf).
 
 ## Reproducir
@@ -22,7 +23,7 @@ Con el `.venv` del proyecto (Python 3.12), en PowerShell:
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 pytest tests -q
-jupyter nbconvert --to notebook --execute --inplace notebooks/proyecto_completo.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/Seleccion_features.ipynb
 ```
 
 `requirements.txt` cubre el notebook actual. `environment.yml` (conda) conserva las versiones del enfoque anterior,
@@ -42,9 +43,12 @@ para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segment
 | `src/bp/split.py` | Partición por paciente 60/20/20 (seed 0) y verificación de no fuga |
 | `src/bp/signals.py` | Señales crudas ya particionadas en `cache/splits/{train,val,test}/` (PPG, ECG, labels, índice) |
 | `src/bp/preprocess.py` | Butterworth pasa-banda de fase cero (PPG 0.5–8 Hz, ECG 0.5–40 Hz), sin z-score |
-| `src/bp/fiducials.py` | Picos R, puntos del pulso PPG (pie, máxima pendiente, pico), PAT, RR y FC |
-| `notebooks/proyecto_completo.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Parte 2 exploración de la feature E |
-| `tests/` | Contrato, partición, señales particionadas, filtro y detección de puntos fiduciales |
+| `src/bp/fiducials.py` | Picos R, puntos del pulso PPG (pie, máxima pendiente, pico, valle); features E (PAT, RR, FC) y D (tiempos del PPG, PPG-K) |
+| `src/bp/derivatives.py` | VPG y APG: ondas a1, b1, a, b y sus razones |
+| `src/bp/spectral.py` | Espectro del PPG: FC espectral, razones de armónicos, fracción armónica, entropía y fase relativa |
+| `src/bp/explore.py` | `corr_table`: Spearman con PAS/PAD entre todos los segmentos y dentro de cada paciente |
+| `notebooks/Seleccion_features.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Partes 2–5 exploración y selección de features (E, D, derivadas, espectro) |
+| `tests/` | Contrato, partición, señales particionadas, filtro y cada grupo de features (con señales sintéticas de valor conocido) |
 
 ## Decisiones
 
