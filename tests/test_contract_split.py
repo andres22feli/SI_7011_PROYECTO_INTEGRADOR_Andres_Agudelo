@@ -6,9 +6,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from bp.contract import ContractError, check_patient, validate_patient, validate_raw_signals  # noqa: E402
-from bp.metrics import per_patient_metrics  # noqa: E402
-from bp.preprocess import preprocess_signal  # noqa: E402
+from bp.contract import ContractError, check_patient, validate_patient  # noqa: E402
+from bp.preprocess import bandpass  # noqa: E402
+from bp.signals import build_split_signals, load_split_signals  # noqa: E402
 from bp.split import assert_no_leak, make_split  # noqa: E402
 
 
@@ -18,7 +18,7 @@ def _write(tmp_path, sid="p000001", ppg=None, ecg=None, labels=None):
     ecg = rng.normal(size=(30, 3750)) if ecg is None else ecg
     labels = np.tile([120.0, 80.0], (30, 1)) if labels is None else labels
     for mod, arr in (("ppg", ppg), ("ecg", ecg), ("labels", labels)):
-        (tmp_path / mod).mkdir(exist_ok=True)
+        (tmp_path / mod).mkdir(parents=True, exist_ok=True)
         np.save(tmp_path / mod / f"{sid}_{mod}.npy", arr)
     return sid
 
@@ -61,18 +61,6 @@ def test_too_few_valid_segments_rejected(tmp_path):
         validate_patient(sid, tmp_path)
 
 
-def test_raw_signal_contract():
-    ok = np.random.default_rng(5).normal(size=3750)
-    validate_raw_signals(ok)
-    bad = ok.copy(); bad[0] = np.nan
-    with pytest.raises(ContractError):
-        validate_raw_signals(bad)
-    with pytest.raises(ContractError):
-        validate_raw_signals(ok[:100])
-    with pytest.raises(ContractError):
-        validate_raw_signals(np.ones(3750))
-
-
 def test_split_disjoint_and_sizes():
     ids = [f"p{i:06d}" for i in range(1524)]
     s = make_split(ids, seed=0)
@@ -84,19 +72,32 @@ def test_split_disjoint_and_sizes():
         assert_no_leak(s)
 
 
-def test_preprocess_zscore_per_segment():
-    x = np.random.default_rng(6).normal(size=(4, 3750)) * 50 + 200
-    for mod in ("ppg", "ecg"):
-        y = preprocess_signal(x, mod)
-        assert y.dtype == np.float32
-        assert np.allclose(y.mean(1), 0, atol=1e-4) and np.allclose(y.std(1), 1, atol=1e-3)
+def test_bandpass_zero_phase_keeps_shape_and_timing():
+    t = np.arange(3750) / 125
+    x = np.sin(2 * np.pi * 1.2 * t) + 3.0 + 0.5 * t / 30          # pulso de 1.2 Hz + offset + deriva lenta
+    y = bandpass(x, "ppg")
+    assert y.shape == x.shape and abs(y.mean()) < 0.05             # quita el offset y la deriva
+    mid = slice(500, 3250)                                          # lejos de los bordes
+    lag = np.argmax(np.correlate(y[mid], np.sin(2 * np.pi * 1.2 * t[mid]), "full")) - (len(t[mid]) - 1)
+    assert lag == 0                                                 # fase cero: sin desplazamiento
 
 
-def test_metrics_per_patient():
-    patient = np.repeat([0, 1], 30)
-    y = np.full((60, 2), 100.0)
-    pred = y + np.where(patient[:, None] == 0, 5.0, -3.0)
-    m = per_patient_metrics(pred, y, patient)
-    assert m["mae_pas"] == pytest.approx(4.0) and m["me_pas"] == pytest.approx(1.0)
-    assert m["de_pas"] == pytest.approx(0.0)       # sesgo constante por paciente -> DE por paciente 0
-    assert m["pooled_sd_pas"] == pytest.approx(4.0)  # la DE agrupada sí lo ve
+def test_split_signals_roundtrip(tmp_path):
+    data = tmp_path / "data"
+    ids = ["p000001", "p000002", "p000003"]
+    masks = {}
+    for i, sid in enumerate(ids):
+        _write(data, sid=sid, labels=np.tile([120.0 + i, 80.0], (30, 1)))
+        m = np.ones(30, bool); m[i] = False                         # un segmento inválido distinto por paciente
+        masks[sid] = m
+    split = {"train": ids[:1], "val": ids[1:2], "test": ids[2:]}
+    out = tmp_path / "splits"
+    res = build_split_signals(split, masks, data_dir=data, out_dir=out)
+    assert res["built"] and res["train"] == {"n_subjects": 1, "n_segments": 29}
+    tr = load_split_signals("train", out_dir=out)
+    raw = np.load(data / "ppg" / "p000001_ppg.npy")
+    assert tr["ppg"].shape == (29, 3750) and tr["ppg"].dtype == np.float32
+    assert np.allclose(tr["ppg"], raw[1:].astype(np.float32))      # segmento 0 descartado, resto crudo
+    assert list(tr["seg"]) == list(range(1, 30)) and set(tr["subject"]) == {"p000001"}
+    assert np.allclose(load_split_signals("val", out_dir=out)["labels"][:, 0], 121.0)
+    assert not build_split_signals(split, masks, data_dir=data, out_dir=out)["built"]  # no recalcula

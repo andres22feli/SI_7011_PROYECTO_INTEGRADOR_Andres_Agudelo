@@ -108,30 +108,6 @@ def validate_patient(subject_id: str, data_dir: Path = DATA) -> np.ndarray:
     return r["valid_mask"]
 
 
-def validate_raw_signals(ppg, ecg=None) -> tuple[np.ndarray, np.ndarray | None]:
-    """Contrato estricto para predict_raw. Acepta (3750,) o (n,3750); lanza ante cualquier problema."""
-    out = []
-    for name, sig in (("ppg", ppg), ("ecg", ecg)):
-        if sig is None:
-            out.append(None)
-            continue
-        a = np.asarray(sig)
-        if a.ndim == 1:
-            a = a[None]
-        if not np.issubdtype(a.dtype, np.floating):
-            raise ContractError(f"{name}: dtype {a.dtype} no es float")
-        if a.ndim != 2 or a.shape[1] != N_SAMPLES:
-            raise ContractError(f"{name}: forma {a.shape}, se esperaba (n,{N_SAMPLES}) o ({N_SAMPLES},)")
-        if not np.isfinite(a).all():
-            raise ContractError(f"{name}: contiene NaN o Inf")
-        if (a.std(axis=1) <= MIN_STD).any():
-            raise ContractError(f"{name}: segmento plano (std <= {MIN_STD})")
-        out.append(a.astype(np.float64))
-    if out[0] is not None and out[1] is not None and len(out[0]) != len(out[1]):
-        raise ContractError("ppg y ecg tienen distinto número de segmentos")
-    return out[0], out[1]
-
-
 def duplicate_report(subject_ids: list[str], data_dir: Path = DATA, mask_by_id: dict | None = None) -> dict:
     """SHA-1 de cada segmento (ppg+ecg). El primer paciente que lo posee lo conserva; las réplicas
     (en otro paciente o dentro del mismo) quedan en 'drop_segments' para descartarlas antes de partir."""

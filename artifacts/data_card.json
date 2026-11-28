@@ -64,8 +64,8 @@
   },
   "label_descriptives_mmHg": {
     "pas": {
-      "mean": 112.81552124023438,
-      "std": 17.83379364013672,
+      "mean": 112.81550598144531,
+      "std": 17.83379554748535,
       "min": 63.79999923706055,
       "max": 185.8000030517578,
       "p5": 85.9000015258789,
@@ -120,21 +120,9 @@
     }
   },
   "split_seed": 0,
-  "preprocessing": {
-    "filters": {
-      "order": 4,
-      "ppg_band_hz": [
-        0.5,
-        8.0
-      ],
-      "ecg_band_hz": [
-        0.5,
-        40.0
-      ],
-      "zero_phase": true,
-      "fs": 125
-    },
-    "input_norm": "z-score por segmento (por instancia)",
-    "label_norm": "z-score con media/DE de train"
+  "signals": {
+    "path": "cache/splits/{train,val,test}",
+    "content": "PPG y ECG crudos (float32, sin filtro ni z-score); labels PAS/PAD en mmHg",
+    "abp": "no se usa"
   }
 }
