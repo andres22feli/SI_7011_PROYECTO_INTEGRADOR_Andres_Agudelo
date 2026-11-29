@@ -22,6 +22,8 @@ Con el `.venv` del proyecto (Python 3.12), en PowerShell:
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+# GPU NVIDIA: torch de PyPI en Windows es solo CPU; se reemplaza por la versión con CUDA
+python -m pip install --no-deps --force-reinstall "torch==2.15.0+cu134" --index-url https://download.pytorch.org/whl/cu134
 pytest tests -q
 jupyter nbconvert --to notebook --execute --inplace notebooks/Seleccion_features.ipynb
 ```
@@ -30,7 +32,10 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/Seleccion_features
 versiones del enfoque anterior, con transformers y peft, para cuando se retome TimesFM. Las corridas se registran en
 MLflow: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-**En Google Colab:** pulsa el botón de arriba y ejecuta las partes en orden (por ahora basta CPU). Los datos y el caché se
+El entrenamiento usa la GPU automáticamente si `torch.cuda.is_available()` (en local con torch+CUDA o en Colab con
+entorno GPU); si no, CPU. La celda de configuración de la Parte 3 imprime el dispositivo.
+
+**En Google Colab:** pulsa el botón de arriba y ejecuta las partes en orden (para la GRU y TimesFM, entorno con GPU). Los datos y el caché se
 leen de `Mi unidad/dl_bp/{data,cache}` en Drive (la Parte 0 clona el repo, monta Drive y enlaza esas carpetas).
 
 Los datos van en `data/{ppg,ecg,abp,labels}/` (DOI 10.7910/DVN/DBM1NF). ABP nunca es entrada: solo se usa en el contrato
@@ -50,12 +55,13 @@ para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segment
 | `src/bp/explore.py` | `corr_table`: Spearman con PAS/PAD entre todos los segmentos y dentro de cada paciente |
 | `src/bp/features.py` | Vector de 5 features por segmento, tabla en `cache/features/`, control de calidad y estandarización con train |
 | `src/bp/data_prep.py` | `prepare_data`: contrato → duplicados → partición → señales particionadas en un paso, con caché |
-| `src/bp/models.py` | `MLPFeatures`: Linear(sin sesgo) → BatchNorm → ReLU → [Dropout], He, cabeza en 0 |
-| `src/bp/train.py` | Ciclo del curso: AdamW, warmup + coseno por lote, early stopping por `val_loss`, chequeos previos, MLflow |
+| `src/bp/seq_inputs.py` | Entradas de la GRU: PPG y ECG filtrados con z-score por segmento y canal, en `cache/seq_inputs/` |
+| `src/bp/models.py` | `MLPFeatures` (Linear sin sesgo → BatchNorm → ReLU → [Dropout], He, cabeza en 0) y `GRUFeatures` (parches de 25 muestras → GRU → h_T ‖ features → cabeza) |
+| `src/bp/train.py` | Ciclo del curso: AdamW, warmup + coseno por lote, [clipping], early stopping por `val_loss`, chequeos previos, MLflow, GPU si hay; varias entradas (señal, features) y `fit_or_load` para reanudar corridas |
 | `src/bp/metrics.py` | Métricas en mmHg: formato del artículo de MIMIC-BP (MAE ± STD, ME ± STD, ISO), por paciente y por rango de presión |
-| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; Parte 3 MLP con features; siguen GRU, TimesFM y cierre |
+| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; Parte 3 MLP con features; Parte 4 GRU + features (con GPU); siguen TimesFM y cierre |
 | `notebooks/Seleccion_features.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Partes 2–5 exploración y selección de features (E, D, derivadas, espectro) |
-| `tests/` | Contrato, partición, señales particionadas, filtro y cada grupo de features (con señales sintéticas de valor conocido) |
+| `tests/` | Contrato, partición, señales particionadas, filtro, cada grupo de features, entradas de la GRU, modelos y ciclo de entrenamiento (con datos sintéticos de valor conocido) |
 
 ## Decisiones
 

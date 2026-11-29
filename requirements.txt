@@ -9,6 +9,9 @@ pandas==3.1.1
 joblib==1.6.0
 
 # Modelos y registro de corridas
+# Desde PyPI, en Windows torch se instala SOLO para CPU. Para usar la GPU NVIDIA (p. ej. RTX 4060), después de
+# instalar este archivo, reemplazarlo por la versión con CUDA (en Colab no hace falta: ya trae torch con CUDA):
+#   python -m pip install --no-deps --force-reinstall "torch==2.15.0+cu134" --index-url https://download.pytorch.org/whl/cu134
 torch==2.15.0
 mlflow==3.18.0
 
