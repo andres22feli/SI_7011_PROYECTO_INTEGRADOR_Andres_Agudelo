@@ -1,0 +1,194 @@
+{
+ "elegido": "TimesFM 3",
+ "variante": "timesfm3 probe (tf3_sep_h64_do0.5)",
+ "criterio": "menor val_loss",
+ "seleccion_val": {
+  "Avg. Guessing": {
+   "val_loss": 0.9856294989585876,
+   "MAE val PAS": 14.088067806843437,
+   "MAE val PAD": 9.705644159791241
+  },
+  "MLP": {
+   "val_loss": 0.8629369735717773,
+   "MAE val PAS": 13.129146500680989,
+   "MAE val PAD": 8.993792728139452,
+   "coincide con su parte": true
+  },
+  "GRU": {
+   "val_loss": 0.8706160187721252,
+   "MAE val PAS": 13.195148482866891,
+   "MAE val PAD": 9.014128993744789,
+   "coincide con su parte": true
+  },
+  "TimesFM 2.5": {
+   "val_loss": 0.8337330222129822,
+   "MAE val PAS": 12.88577931631227,
+   "MAE val PAD": 8.81153348365129,
+   "coincide con su parte": true
+  },
+  "TimesFM 3": {
+   "val_loss": 0.8281810879707336,
+   "MAE val PAS": 12.780905172391243,
+   "MAE val PAD": 8.831044224523815,
+   "coincide con su parte": true
+  }
+ },
+ "test": {
+  "Avg. Guessing": {
+   "n_segments": 7345,
+   "mae_pas": 14.625297351533701,
+   "mae_std_pas": 10.579120796178117,
+   "me_pas": -0.3725377537027209,
+   "me_std_pas": 18.046560200297815,
+   "iso_pas": false,
+   "mae_pad": 9.447413658110985,
+   "mae_std_pad": 7.119268763972991,
+   "me_pad": -0.270729416903444,
+   "me_std_pad": 11.82642457144029,
+   "iso_pad": false
+  },
+  "MLP": {
+   "n_segments": 7345,
+   "mae_pas": 13.495029686027305,
+   "mae_std_pas": 10.270590831144084,
+   "me_pas": -0.9012291584795272,
+   "me_std_pas": 16.934835347633154,
+   "iso_pas": false,
+   "mae_pad": 8.473530988676528,
+   "mae_std_pad": 6.711897869126657,
+   "me_pad": -0.6273443945675087,
+   "me_std_pad": 10.791512379284615,
+   "iso_pad": false
+  },
+  "GRU": {
+   "n_segments": 7345,
+   "mae_pas": 13.669237249698881,
+   "mae_std_pas": 10.465354030236972,
+   "me_pas": -0.6669162032274945,
+   "me_std_pas": 17.202526115214162,
+   "iso_pas": false,
+   "mae_pad": 8.48177402100313,
+   "mae_std_pad": 6.842481353968865,
+   "me_pad": -0.8033008917904925,
+   "me_std_pad": 10.868060972410111,
+   "iso_pad": false
+  },
+  "TimesFM 2.5": {
+   "n_segments": 7345,
+   "mae_pas": 13.386920479289252,
+   "mae_std_pas": 9.949584415504651,
+   "me_pas": -0.5233027954562681,
+   "me_std_pas": 16.671233432003003,
+   "iso_pas": false,
+   "mae_pad": 8.347314027617726,
+   "mae_std_pad": 6.610615862911188,
+   "me_pad": -0.47231778648703454,
+   "me_std_pad": 10.637424945502772,
+   "iso_pad": false
+  },
+  "TimesFM 3": {
+   "n_segments": 7345,
+   "mae_pas": 13.41290265881333,
+   "mae_std_pas": 9.899649843812488,
+   "me_pas": -0.5892875510375811,
+   "me_std_pas": 16.660185021394284,
+   "iso_pas": false,
+   "mae_pad": 8.272362396119526,
+   "mae_std_pad": 6.6130640023663165,
+   "me_pad": -0.49082665960273403,
+   "me_std_pad": 10.579399052042078,
+   "iso_pad": false
+  }
+ },
+ "test_por_paciente": {
+  "Avg. Guessing": {
+   "n_patients": 273,
+   "mae_pas": 14.638430435784418,
+   "me_pas": -0.1238723946657023,
+   "de_pas": 11.417215998619437,
+   "mae_pad": 9.43877604279369,
+   "me_pad": -0.21363710557794302,
+   "de_pad": 6.372509625152946
+  },
+  "MLP": {
+   "n_patients": 273,
+   "mae_pas": 13.529167273762184,
+   "me_pas": -0.6865694354610229,
+   "de_pas": 10.962756679925404,
+   "mae_pad": 8.476802538171576,
+   "me_pad": -0.5758664194962463,
+   "de_pad": 6.15801734981362
+  },
+  "GRU": {
+   "n_patients": 273,
+   "mae_pas": 13.713976246660906,
+   "me_pas": -0.44803800967883434,
+   "de_pas": 11.17124406671261,
+   "mae_pad": 8.49069464275281,
+   "me_pad": -0.75376746142672,
+   "de_pad": 6.290523986078266
+  },
+  "TimesFM 2.5": {
+   "n_patients": 273,
+   "mae_pas": 13.411511859912435,
+   "me_pas": -0.2824731649257662,
+   "de_pas": 11.216252540629322,
+   "mae_pad": 8.354394532658581,
+   "me_pad": -0.4290894997657982,
+   "de_pad": 6.496851533865626
+  },
+  "TimesFM 3": {
+   "n_patients": 273,
+   "mae_pas": 13.431125135349513,
+   "me_pas": -0.3314532193348354,
+   "de_pas": 11.178379304939355,
+   "mae_pad": 8.28907572006402,
+   "me_pad": -0.415134022657262,
+   "de_pad": 6.417297758216752
+  }
+ },
+ "bootstrap_vs_elegido": {
+  "Avg. Guessing": {
+   "PAS diferencia": 1.2123946927203806,
+   "PAS IC 2.5 %": 0.7693229400891995,
+   "PAS IC 97.5 %": 1.6448055275993925,
+   "PAD diferencia": 1.1750512619914664,
+   "PAD IC 2.5 %": 0.8376688987348911,
+   "PAD IC 97.5 %": 1.5524197338984467,
+   "PAS concluyente": true,
+   "PAD concluyente": true
+  },
+  "MLP": {
+   "PAS diferencia": 0.08212702721398554,
+   "PAS IC 2.5 %": -0.17899959849470803,
+   "PAS IC 97.5 %": 0.38087892588854494,
+   "PAD diferencia": 0.20116859255700928,
+   "PAD IC 2.5 %": -0.013113568872216552,
+   "PAD IC 97.5 %": 0.43418782882791,
+   "PAS concluyente": false,
+   "PAD concluyente": false
+  },
+  "GRU": {
+   "PAS diferencia": 0.256334590885547,
+   "PAS IC 2.5 %": -0.023511551084111713,
+   "PAS IC 97.5 %": 0.5631438498870154,
+   "PAD diferencia": 0.2094116248836106,
+   "PAD IC 2.5 %": 0.007980651933156833,
+   "PAD IC 97.5 %": 0.4411118280072633,
+   "PAS concluyente": false,
+   "PAD concluyente": true
+  },
+  "TimesFM 2.5": {
+   "PAS diferencia": -0.025982179524068477,
+   "PAS IC 2.5 %": -0.21115928281391041,
+   "PAS IC 97.5 %": 0.14561064776302676,
+   "PAD diferencia": 0.0749516314981994,
+   "PAD IC 2.5 %": -0.060683270736988926,
+   "PAD IC 97.5 %": 0.21929231382633285,
+   "PAS concluyente": false,
+   "PAD concluyente": false
+  }
+ },
+ "n_segmentos_test": 7345,
+ "n_pacientes_test": 273
+}

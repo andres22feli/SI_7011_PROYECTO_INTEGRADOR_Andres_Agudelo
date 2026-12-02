@@ -28,8 +28,8 @@ pytest tests -q
 jupyter nbconvert --to notebook --execute --inplace notebooks/Seleccion_features.ipynb
 ```
 
-`requirements.txt` cubre los dos notebooks hasta el MLP (incluye torch y mlflow). `environment.yml` (conda) conserva las
-versiones del enfoque anterior, con transformers y peft, para cuando se retome TimesFM. Las corridas se registran en
+`requirements.txt` cubre los dos notebooks hasta la Parte 6 (incluye torch, mlflow, transformers para TimesFM 2.5 y
+el paquete `timesfm` fijado a un commit para TimesFM 3, cuyos pesos tienen licencia no comercial). `environment.yml` (conda) conserva las versiones del enfoque anterior, con peft, para el paso 2 (LoRA). Las corridas se registran en
 MLflow: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
 El entrenamiento usa la GPU automáticamente si `torch.cuda.is_available()` (en local con torch+CUDA o en Colab con
@@ -56,12 +56,15 @@ para los criterios de exclusión. Las etiquetas PAS/PAD (mediana de cada segment
 | `src/bp/features.py` | Vector de 5 features por segmento, tabla en `cache/features/`, control de calidad y estandarización con train |
 | `src/bp/data_prep.py` | `prepare_data`: contrato → duplicados → partición → señales particionadas en un paso, con caché |
 | `src/bp/seq_inputs.py` | Entradas de la GRU: PPG y ECG filtrados con z-score por segmento y canal, en `cache/seq_inputs/` |
+| `src/bp/timesfm_emb.py` | Embeddings de TimesFM 2.5 congelado (revisión fija, fp32): cada canal por separado, media y último parche, en `cache/timesfm_emb/` |
+| `src/bp/timesfm3_emb.py` | Embeddings de TimesFM 3 congelado (revisión fija, fp32): PPG y ECG juntos (`conjunto`, con atención entre canales) o por separado, con chequeo rápido antes del cálculo, en `cache/timesfm3_emb/` |
+| `src/bp/predict.py` | Paquete del modelo final (pesos, arquitectura, contrato, control de calidad, escaladores de train, preprocesamiento y codificador) y `predict_raw`: PPG y ECG crudos de 30 s → PAS/PAD en mmHg |
 | `src/bp/models.py` | `MLPFeatures` (Linear sin sesgo → BatchNorm → ReLU → [Dropout], He, cabeza en 0) y `GRUFeatures` (parches de 25 muestras → GRU → h_T ‖ features → cabeza) |
 | `src/bp/train.py` | Ciclo del curso: AdamW, warmup + coseno por lote, [clipping], early stopping por `val_loss`, chequeos previos, MLflow, GPU si hay; varias entradas (señal, features) y `fit_or_load` para reanudar corridas |
 | `src/bp/metrics.py` | Métricas en mmHg: formato del artículo de MIMIC-BP (MAE ± STD, ME ± STD, ISO), por paciente y por rango de presión |
-| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; Parte 3 MLP con features; Parte 4 GRU + features (con GPU); siguen TimesFM y cierre |
+| `notebooks/Entrenamiento_modelos.ipynb` | Independiente del notebook de selección. En construcción: Parte 1 datos, features y normalización; Parte 2 línea base Avg. Guessing; Parte 3 MLP con features; Parte 4 GRU + features (con GPU); Parte 5 TimesFM 2.5 congelado + features (paso 1); Parte 6 TimesFM 3 multivariado congelado + features (solo requiere las Partes 0–2); Parte 7 cierre: selección por validación, test una sola vez de los 4 modelos, paquete `artifacts/resultados_features/bundle_final.pt` y `predict_raw` (solo requiere las Partes 0–2) |
 | `notebooks/Seleccion_features.ipynb` | Parte 0 configuración · Parte 1 datos y partición · Partes 2–5 exploración y selección de features (E, D, derivadas, espectro) |
-| `tests/` | Contrato, partición, señales particionadas, filtro, cada grupo de features, entradas de la GRU, modelos y ciclo de entrenamiento (con datos sintéticos de valor conocido) |
+| `tests/` | Contrato, partición, señales particionadas, filtro, cada grupo de features, entradas de la GRU, embeddings de TimesFM 2.5 y 3, paquete y `predict_raw`, modelos y ciclo de entrenamiento (con datos sintéticos de valor conocido) |
 
 ## Decisiones
 

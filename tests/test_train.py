@@ -97,6 +97,17 @@ def test_gru_starts_at_mean_and_ablation_ignores_features():
     assert np.allclose(a, b)                                                # solo señal: las features no cambian nada
 
 
+def test_gru_bottleneck_optional():
+    sig, feat, _ = _seq_data(n=8)
+    base = GRUFeatures(patch=10, hidden=16, head=(8,))
+    assert base.bottleneck is None and not any(k.startswith("bottleneck") for k in base.state_dict())  # sin cuello:
+    cuello = GRUFeatures(patch=10, hidden=16, head=(8,), bottleneck=4)                                  # mismas claves
+    assert cuello.encode(torch.as_tensor(sig[:8], dtype=torch.float32)).shape == (8, 4)
+    assert cuello.body[0].in_features == 4 + feat.shape[1]                     # la cabeza recibe cuello + features
+    assert sum(p.numel() for p in cuello.parameters()) < sum(p.numel() for p in base.parameters()) + 16 * 4 + 4
+    assert np.allclose(predict(cuello, (sig, feat)), 0.0)                      # también empieza en la media
+
+
 def test_gru_multi_input_checks_fit_and_cache(tmp_path):
     sig, feat, y = _seq_data()
     sv, fv, yv = _seq_data(n=256, seed=1)

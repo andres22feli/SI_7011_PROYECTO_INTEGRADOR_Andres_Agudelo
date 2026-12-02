@@ -1,6 +1,6 @@
-# Dependencias de los notebooks Seleccion_features.ipynb y Entrenamiento_modelos.ipynb (hasta la Parte 3: MLP).
+# Dependencias de los notebooks Seleccion_features.ipynb y Entrenamiento_modelos.ipynb (hasta la Parte 6).
 # Probadas con Python 3.12.10 (el mismo del .venv del proyecto).
-# TimesFM (transformers, peft) se añadirá en la Parte 5; ver environment.yml.
+# peft (LoRA, paso 2 de TimesFM) se añadirá si se hace ese paso; ver environment.yml.
 
 # Cálculo y señales
 numpy==2.5.5
@@ -14,6 +14,14 @@ joblib==1.6.0
 #   python -m pip install --no-deps --force-reinstall "torch==2.15.0+cu134" --index-url https://download.pytorch.org/whl/cu134
 torch==2.15.0
 mlflow==3.18.0
+# TimesFM 2.5 (Parte 5): TimesFm2_5Model solo existe en versiones recientes. El checkpoint (≈ 0.9 GB) se
+# descarga de Hugging Face la primera vez y queda en la caché del usuario (~/.cache/huggingface).
+transformers==5.22.1
+# TimesFM 3 (Parte 6): paquete timesfm (módulo timesfm3.torch) fijado a un commit de GitHub, porque los estados
+# ocultos salen de decode(..., return_aux_outputs=True) y así el código es el mismo que se revisó. Necesita git.
+# El checkpoint google/timesfm-3.0-pytorch (1.32 GB) se descarga la primera vez; sus pesos tienen licencia NO
+# comercial (timesfm-non-commercial-license-v1.0): uso académico.
+timesfm[torch] @ git+https://github.com/google-research/timesfm@918df02c9d366b2145bc5876135fa2131d3ed2a6
 
 # Gráficas y barra de progreso en el notebook
 matplotlib==3.11.2

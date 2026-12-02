@@ -53,15 +53,20 @@ class GRUFeatures(nn.Module):
     - Cabeza: bloques Linear(bias=False) -> BatchNorm1d -> ReLU -> [Dropout] y Linear final en 0 (predice la media de
       train al empezar, MSE ≈ 1). Dropout también entre las capas de la GRU (nn.GRU solo lo aplica entre capas).
     - La GRU usa la inicialización por defecto de PyTorch.
+    - `bottleneck` (opcional): Linear(hidden -> bottleneck) sobre h_T antes de unirlo con las features, para limitar
+      cuánta información de la señal llega a la cabeza (prueba contra memorizar pacientes). None = sin cuello (los
+      modelos guardados antes cargan igual).
     """
 
     def __init__(self, n_channels: int = 2, n_feat: int = 5, patch: int = 25, hidden: int = 64, layers: int = 2,
-                 head=(64,), dropout: float = 0.0, use_features: bool = True, n_out: int = 2):
+                 head=(64,), dropout: float = 0.0, use_features: bool = True, n_out: int = 2,
+                 bottleneck: int | None = None):
         super().__init__()
         self.patch, self.use_features = patch, use_features
         self.gru = nn.GRU(n_channels * patch, hidden, num_layers=layers, batch_first=True,
                           dropout=dropout if layers > 1 else 0.0)
-        layers_head, d = [], hidden + (n_feat if use_features else 0)
+        self.bottleneck = nn.Linear(hidden, bottleneck) if bottleneck else None
+        layers_head, d = [], (bottleneck or hidden) + (n_feat if use_features else 0)
         for h in head:
             layers_head += [nn.Linear(d, h, bias=False), nn.BatchNorm1d(h), nn.ReLU()]
             if dropout > 0:
@@ -75,9 +80,9 @@ class GRUFeatures(nn.Module):
         _zero_head(self.head)
 
     def encode(self, x_sig: torch.Tensor) -> torch.Tensor:
-        """(B, C, T) -> h_T de la última capa, (B, hidden)."""
+        """(B, C, T) -> h_T de la última capa, (B, hidden); con cuello, (B, bottleneck)."""
         _, h = self.gru(patchify(x_sig, self.patch))
-        return h[-1]
+        return h[-1] if self.bottleneck is None else self.bottleneck(h[-1])
 
     def forward(self, x_sig: torch.Tensor, x_feat: torch.Tensor | None = None) -> torch.Tensor:
         z = self.encode(x_sig)
